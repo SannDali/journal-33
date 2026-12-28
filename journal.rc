@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+101 ICON "33.ico"
+1 VERSIONINFO
+FILEVERSION 1,4,0,0
+PRODUCTVERSION 1,4,0,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041904B0"
+        BEGIN
+            VALUE "FileDescription", "Журнал 33"
+            VALUE "FileVersion", "1.4"
+            VALUE "ProductName", "Журнал 33"
+            VALUE "ProductVersion", "1.4"
+            VALUE "Comments", "made by Codex"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x419, 1200
+    END
+END
+STRINGTABLE
+BEGIN
+    102 "Журнал 33"
+END
