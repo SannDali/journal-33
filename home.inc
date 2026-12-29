@@ -42,7 +42,8 @@ h2{display:flex;align-items:center;margin:0;padding:0 16px;height:60px;font-size
 #more{background:transparent;text-decoration:underline;text-underline-offset:4px;color:var(--accent);width:100%;margin-top:5px}
 footer{position:relative;width:100%;z-index:3;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr}
 .release{display:flex;align-items:center;gap:9px;font-size:.94em;white-space:nowrap}
-.release b{font-weight:600;font-variant-numeric:tabular-nums}
+#checkUpdate{background:none;color:inherit;padding:0;font:inherit;font-weight:600;font-variant-numeric:tabular-nums}
+#checkUpdate:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .release i{width:3px;height:3px;background:currentColor;border-radius:50%}
 @media(max-width:820px){footer{grid-template-columns:auto 1fr auto;gap:6px}.release{justify-self:center;gap:5px}}
 @media(max-width:570px){footer{grid-template-columns:auto 1fr;padding-block:5px}.release{grid-row:2;grid-column:1/-1}}
@@ -200,7 +201,7 @@ body.dark{--gold:#ffd364}
 <button id="more" hidden>Загрузить больше оценок</button></div>
 <section><h2>Средневзвешенный балл</h2><div id="scores"></div></section>
 <section><h2 style="display:grid;align-content:center">Итоговые оценки<small style="font-weight:400;font-size:12px;letter-spacing:0"><span id="finalStatus"></span><button id="summaryLink" hidden onclick="el('celebration').showModal()">Итоги четверти</button></small></h2><div id="finals"></div></section>
-</div></main></div><footer><span id="today"></span><span class="release"><b>Версия 1.4</b><i aria-hidden="true"></i>made by Codex</span><span class="push">Автообновление каждые 15 минут</span></footer>
+</div></main></div><footer><span id="today"></span><span class="release"><button id="checkUpdate" title="Проверить обновления на GitHub" onclick="send('update')">Версия 1.5</button><i aria-hidden="true"></i>made by Codex</span><span class="push">Автообновление каждые 15 минут</span></footer>
 <dialog id="celebration" aria-labelledby="congrats"><article>
 <svg viewBox="0 0 160 140" aria-hidden="true">
 <defs><linearGradient id="gold"><stop stop-color="#bf7605"/><stop offset=".38" stop-color="#ffe392"/><stop offset=".7" stop-color="#f8bd34"/><stop offset="1" stop-color="#ca7e04"/></linearGradient></defs>
@@ -502,9 +503,15 @@ function screenLabel(active){
  button.setAttribute("aria-label",button.title)
  button.textContent=active?"↙":"⛶"
 }
+function updateLabel(status){
+ const button=el('checkUpdate')
+ button.disabled=status!==0
+ button.textContent=['Версия 1.5','Проверяем версию…','Скачиваем обновление…'][status]
+}
 screenLabel(false)
 window.chrome.webview.addEventListener("message",event=>{
  if(typeof event.data==="object"){
+   if('updater' in event.data)return updateLabel(event.data.updater)
    if(event.data.linkError){
      if(waitingFile&&fileBox?.index< -1){
        showFiles({})

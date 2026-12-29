@@ -88,6 +88,7 @@ ResourceHandler<ICoreWebView2NavigationStartingEventHandler,ICoreWebView2Navigat
 ResourceHandler<ICoreWebView2SourceChangedEventHandler,ICoreWebView2SourceChangedEventArgs,IID_ICoreWebView2SourceChangedEventHandler> resourceRoute;
 #include <map>
 #include <vector>
+#include "updates.h"
 wstring monday;
 map<wstring,wstring> weeks;
 
@@ -258,6 +259,7 @@ void home(){
     html+=L"completed=new Set("+checkedKeys()+L");";
     if(!monday.empty())html+=L"selected='"+monday+L"';";
     if(fullscreen) html+=L"screenLabel(true);";
+    if(updates::downloading)html+=L"updateLabel(2);";
     html+=L"celebrated='"+celebrated+L"';render("+snapshot+(dark?L",true);":L",false);");
     if(showTasks && !loginError && !startupTimeout)html+=L"selectPage(true);";
     if(startupTimeout)html+=L"el('error').textContent='Госуслуги не ответили. Проверьте подключение и нажмите «Обновить всё».';";
@@ -457,6 +459,7 @@ struct Messages final: ICoreWebView2WebMessageReceivedEventHandler{
         args->get_Source(&url);
         if((mode==Home || (mode==Reading && backgroundRefresh)) && url && wstring(url)==L"about:blank" && SUCCEEDED(args->TryGetWebMessageAsString(&msg))){
             wstring action(msg);
+            if(action==L"update")updates::begin(true);
             if(action.rfind(L"celebrate:",0)==0){
                 auto key=action.substr(10);
                 if(key.size()==16&&key.find_first_not_of(L"0123456789abcdef")==wstring::npos)celebrated=key;
@@ -588,6 +591,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
         if(LOWORD(w)==2) refresh();
         return 0;
     case WM_TIMER:
+        if(w==updates::timer){updates::poll();return 0;}
         if(w==1 && mode==Home) refresh();
         if(w==2 && mode==Reading){
             KillTimer(window,2);
@@ -656,6 +660,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int){
     auto hr=CreateCoreWebView2EnvironmentWithOptions(nullptr,profile.c_str(),nullptr,cb);
     cb->Release();
     if(FAILED(hr)) return failure();
+    updates::program=path;
+    updates::begin(false);
     MSG msg;
     while(GetMessageW(&msg,nullptr,0,0)>0){
         if(msg.message==WM_KEYDOWN && screenKey((UINT)msg.wParam,msg.lParam))continue;

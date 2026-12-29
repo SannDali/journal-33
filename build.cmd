@@ -11,4 +11,4 @@ tar.exe -xf compiler.zip
 if errorlevel 1 exit /b 1
 "%toolchain%\bin\windres.exe" -c 65001 journal.rc -O coff -o build\journal.o
 if errorlevel 1 exit /b 1
-"%toolchain%\bin\clang++.exe" main.cpp build\journal.o -std=c++17 -Ibuild/native/include -municode -mwindows -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -s -static WebView2Loader.dll -lole32 -luuid -o Journal.exe
+"%toolchain%\bin\clang++.exe" main.cpp build\journal.o -std=c++17 -Ibuild/native/include -municode -mwindows -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections -s -static WebView2Loader.dll -lole32 -luuid -lwinhttp -lbcrypt -lversion -o Journal.exe
